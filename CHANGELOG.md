@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/planetscale/cursor-plugin/compare/v1.3.1...v1.3.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* update skills submodules ([#8](https://github.com/planetscale/cursor-plugin/issues/8)) ([72d1eb4](https://github.com/planetscale/cursor-plugin/commit/72d1eb4ab26587c26b319b2b7d7a3a6cc448e606))
+
 ## [1.3.1](https://github.com/planetscale/cursor-plugin/compare/v1.3.0...v1.3.1) (2026-09-08)
 
 
