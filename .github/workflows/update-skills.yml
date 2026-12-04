@@ -65,6 +65,7 @@ jobs:
         with:
           branch: chore/update-skills-submodules
           delete-branch: true
+          sign-commits: true
           title: "fix: update skills submodules"
           commit-message: "fix: update skills submodules"
           body: |
