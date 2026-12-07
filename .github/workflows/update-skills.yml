@@ -5,13 +5,15 @@ on:
   schedule:
     - cron: "0 9 * * 1"
 
+# GITHUB_TOKEN only reads. The branch push and the pull request use a
+# GitHub App token minted in the job below.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   update-skills:
     runs-on: ubuntu-latest
+    environment: pr-opener
     steps:
       - name: Checkout repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -59,10 +61,22 @@ jobs:
           echo "skills_after_sha=$SKILLS_AFTER_SHA" >> "$GITHUB_OUTPUT"
           echo "skills_compare_url=$SKILLS_COMPARE_URL" >> "$GITHUB_OUTPUT"
 
+      - name: Create GitHub App token
+        id: app-token
+        if: steps.meta.outputs.changed == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.PR_OPENER_APP_ID }}
+          private-key: ${{ secrets.PR_OPENER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Open pull request with submodule updates
         if: steps.meta.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
         with:
+          token: ${{ steps.app-token.outputs.token }}
+          base: main
           branch: chore/update-skills-submodules
           delete-branch: true
           sign-commits: true
