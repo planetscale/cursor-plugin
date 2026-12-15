@@ -45,27 +45,11 @@ If you already cloned without submodules:
 git submodule update --init --recursive
 ```
 
-### Manual one-off update
+### Weekly updates
 
-To pull the latest upstream skills into this repository:
+The [shared workflow](https://github.com/planetscale/skills/actions/workflows/sync-plugins.yml) checks both upstream repositories every Monday at 09:00 UTC. It opens or refreshes one PR containing the updated skills, MCP configuration, changelog and patch version when something changes. Make skill edits upstream.
 
-```bash
-git submodule sync --recursive
-git submodule update --init --remote database-skills skills
-```
-
-Commit the resulting submodule pointer changes in this repository.
-
-### Automated weekly updates
-
-GitHub Actions runs `.github/workflows/update-skills.yml` weekly and also supports manual runs (`workflow_dispatch`).
-
-When either upstream repository has new commits, the workflow opens or updates a PR that contains only:
-
-- The changed skills submodule pointer updates
-- `.gitmodules` (if submodule metadata changed)
-
-The update PR uses a `fix:` commit so merging it produces a new release and refreshes the marketplace tarball.
+On merge, Release Please tags the change and the release workflow packages both submodules.
 
 ## Contributing
 
