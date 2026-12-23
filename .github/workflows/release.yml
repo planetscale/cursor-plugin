@@ -34,10 +34,22 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
+      - name: Keep a weekly release as the only release PR
+        id: weekly
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main" > "$RUNNER_TEMP/pulls.json"
+          pending=$(jq --arg repo "$GITHUB_REPOSITORY" 'any(.[][];
+            .head.repo.full_name == $repo and (.head.ref | startswith("release-v")) and
+            any(.labels[]; .name == "autorelease: pending"))' "$RUNNER_TEMP/pulls.json")
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
         with:
           token: ${{ steps.app-token.outputs.token }}
+          skip-github-pull-request: ${{ steps.weekly.outputs.pending }}
 
   publish-archive:
     needs: release-please
@@ -78,14 +90,19 @@ jobs:
         run: ./script/validate-skills.sh
 
       - name: Create archive
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            jq -e --arg tag "$TAG" '("v" + .version) == $tag' .cursor-plugin/plugin.json
+          fi
           # Older tags use .mcp.json; preserve manual release rebuilds.
           MCP_CONFIG=mcp.json
           if [[ ! -f "$MCP_CONFIG" && -f .mcp.json ]]; then
             MCP_CONFIG=.mcp.json
           fi
           tar -czvf planetscale-cursor-plugin.tar.gz \
-            --dereference \
+            --exclude='.git' --exclude='skills/.github' --exclude='skills/script/plugin_sync.py' \
             .cursor-plugin/plugin.json \
             "$MCP_CONFIG" \
             assets/logo.svg \
